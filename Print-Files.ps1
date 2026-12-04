@@ -74,7 +74,7 @@ foreach ($file in $files) {
      }
 
     # 4. Print the relative path and the file content
-    Write-Output "=== $relativePath ==="
+    Write-Output "=== File: $relativePath ==="
 
     # FIX: Explicitly tell Get-Content to read the file as UTF-8
     Get-Content -Path $file.FullName -Encoding UTF8

@@ -12,7 +12,7 @@ define Package/podkop-sub-fetch
 	SECTION:=net
 	CATEGORY:=Network
 	TITLE:=Fetch and update proxy links for podkop
-	DEPENDS:=+curl +ca-bundle +ucode +ucode-mod-fs +ucode-mod-uci +ucode-mod-regexp
+	DEPENDS:=+curl +ca-bundle +ucode +ucode-mod-fs +ucode-mod-uci
 	PKGARCH:=all
 endef
 

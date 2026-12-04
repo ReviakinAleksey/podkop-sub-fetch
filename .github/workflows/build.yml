@@ -5,6 +5,10 @@ on:
     tags:
       - 'v*' # Запускать сборку только при создании тега версии (например, v1.0.0)
 
+permissions:
+  contents: write
+  packages: read
+
 jobs:
   build:
     name: Build podkop-sub-fetch
@@ -18,15 +22,25 @@ jobs:
       - name: Build using OpenWrt SDK
         uses: openwrt/gh-action-sdk@main
         env:
-          ARCH: x86-generic-openwrt-25.12
+          ARCH: x86_64-25.12.6
           FEEDNAME: local
           PACKAGES: podkop-sub-fetch
+
+      - name: Debug - Find built IPK files
+        if: always()
+        run: |
+          echo "=== Searching for any .ipk files recursively ==="
+          find . -type f -name "*.ipk"
+          
+          echo "=== Listing contents of bin/ directory ==="
+          ls -laR bin/ || echo "bin/ directory not found"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: podkop-sub-fetch-ipk
           path: bin/packages/*/local/podkop-sub-fetch_*.ipk
+          if-no-files-found: warn
 
       - name: Create Release
         id: create_release
