@@ -19,16 +19,16 @@ config subscription 'SomeVPN'
     ```shell
     uci show podkop-sub-fetch
     ```
-2. Add a New Subscription
-   To add a completely new subscription with a custom name (e.g., MyProvider):
-    ```shell
-    # Create the new named section of type 'subscription'
-    uci set podkop-sub-fetch.MyProvider=subscription
+   2. Add a New Subscription
+      To add a completely new subscription with a custom name (e.g., MyProvider):
+       ```shell
+       # Create the new named section of type 'subscription'
+       uci set podkop-sub-fetch.MyProvider=subscription
     
-    # Set the required options
-    uci set podkop-sub-fetch.MyProvider.enabled='1'
-    uci set podkop-sub-fetch.MyProvider.subscription_url='https://another-provider.com/sub_link'
-    ```
+       # Set the required options
+       uci set podkop-sub-fetch.MyProvider.enabled='1'
+       uci set podkop-sub-fetch.MyProvider.subscription_url='https://another-provider.com/sub_link'
+       ```
 3. Configure an Existing Section (e.g., SomeVPN)
 If you want to update the URL for the default SomeVPN section:
     ```shell
@@ -71,7 +71,7 @@ git push origin v1.0.0
 
 ### How to install package on routee
 ```shell
-wget -O /tmp/podkop-fetch.ipk https://github.com/username/podkop-sub-fetch/releases/download/v1.0.0/podkop-fetch_1.0.0_all.ipk
+curl --output /tmp/podkop-fetch.ipk -L "https://github.com/ReviakinAleksey/podkop-sub-fetch/releases/download/v1.0.7/podkop-sub-fetch-1.0.7-r1.apk"
 
-opkg install /tmp/podkop-fetch.ipk
+apk add --allow-untrusted /tmp/podkop-fetch.ipk
 ```

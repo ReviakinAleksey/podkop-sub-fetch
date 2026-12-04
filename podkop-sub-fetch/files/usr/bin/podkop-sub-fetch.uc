@@ -1,8 +1,7 @@
 #!/usr/bin/ucode
 
-const fs = require("fs");
-const uci = require("uci");
-const regexp = require("regexp");
+import * as fs from "fs";
+import * as uci from "uci";
 
 // Separate namespaces for reading config and writing results
 const SRC_CONFIG_NAME = "podkop-sub-fetch";
@@ -13,10 +12,10 @@ const UCI_URL_OPTION = "subscription_url";
 const UCI_LIST_OPTION = "urltest_proxy_links";
 
 // Regex to match valid proxy protocols
-const PROTO_RE = regexp.compile("^(vless|hysteria2|vmess|trojan|ss)://");
+const PROTO_RE = regexp("^(vless|hysteria2|vmess|trojan|ss)://");
 
 function log(msg) {
-	system(`logger -t podkop-sub-fetch "${msg}"`);
+    system(["logger", "-t", "podkop-sub-fetch", msg]);
 }
 
 function fetch_url(url) {
@@ -63,7 +62,7 @@ function process_section(cursor, section_name) {
 	let lines = split(raw_data, "\n");
 	for (let line in lines) {
 		line = trim(line);
-		if (length(line) > 0 && PROTO_RE.test(line)) {
+		if (length(line) > 0 && match(line, PROTO_RE)) {
 			push(links, line);
 		}
 	}
