@@ -26,11 +26,11 @@ jobs:
           FEEDNAME: local
           PACKAGES: podkop-sub-fetch
 
-      - name: Debug - Find built IPK files
+      - name: Debug - Find built APK files
         if: always()
         run: |
-          echo "=== Searching for any .ipk files recursively ==="
-          find . -type f -name "*.ipk"
+          echo "=== Searching for any .apk files recursively ==="
+          find . -type f -name "*.apk"
           
           echo "=== Listing contents of bin/ directory ==="
           ls -laR bin/ || echo "bin/ directory not found"
@@ -38,8 +38,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: podkop-sub-fetch-ipk
-          path: bin/packages/*/local/podkop-sub-fetch_*.ipk
+          name: podkop-sub-fetch-apk
+          path: bin/packages/*/local/podkop-sub-fetch_*.apk
           if-no-files-found: warn
 
       - name: Create Release
@@ -47,7 +47,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: bin/packages/*/local/podkop-sub-fetch_*.ipk
+          files: bin/packages/*/local/podkop-sub-fetch_*.apk
           draft: false
           prerelease: false
           generate_release_notes: true
