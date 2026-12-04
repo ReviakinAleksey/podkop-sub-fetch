@@ -1,4 +1,3 @@
-=== files\usr\bin\podkop-sub-fetch.uc ===
 #!/usr/bin/ucode
 
 const fs = require("fs");
