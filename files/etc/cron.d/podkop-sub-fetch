@@ -1,0 +1,1 @@
+0 */6 * * * root /usr/bin/podkop-sub-fetch.uc >/dev/null 2>&1

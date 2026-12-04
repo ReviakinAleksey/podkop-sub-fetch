@@ -1,0 +1,1 @@
+.\Print-Files.ps1 | Out-File -FilePath ".out-code.txt" -Encoding UTF8

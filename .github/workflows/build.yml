@@ -1,0 +1,40 @@
+name: Build OpenWrt Package
+
+on:
+  push:
+    tags:
+      - 'v*' # Запускать сборку только при создании тега версии (например, v1.0.0)
+
+jobs:
+  build:
+    name: Build podkop-sub-fetch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Рекомендуется для корректного определения версии пакета через git
+
+      - name: Build using OpenWrt SDK
+        uses: openwrt/gh-action-sdk@main
+        env:
+          # Указываем архитектуру SDK (x86_64) и версию OpenWrt (25.12.6)
+          # Так как у нас PKGARCH:=all, собранный пакет подойдет для всех роутеров
+          ARCH: x86_64-25.12.6
+          FEEDNAME: local
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: podkop-sub-fetch-ipk
+          path: bin/packages/*/local/podkop-sub-fetch_*.ipk
+
+      - name: Create Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: bin/packages/*/local/podkop-sub-fetch_*.ipk
+          draft: false
+          prerelease: false
+          generate_release_notes: true
