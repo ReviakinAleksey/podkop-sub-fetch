@@ -39,7 +39,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: podkop-sub-fetch-apk
-          path: bin/packages/*/local/podkop-sub-fetch_*.apk
+          path: bin/packages/*/local/podkop-sub-fetch-*.apk
           if-no-files-found: warn
 
       - name: Create Release
@@ -47,7 +47,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: bin/packages/*/local/podkop-sub-fetch_*.apk
+          files: bin/packages/*/local/podkop-sub-fetch-*.apk
           draft: false
           prerelease: false
           generate_release_notes: true
