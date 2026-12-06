@@ -1,6 +1,7 @@
-#FROM openwrt/rootfs:x86-64-openwrt-25.12
+# TODO: Find out proper way to setup test env (why ucode-utest not found?)
+# FROM openwrt/rootfs:x86_64-25.12.6
+# RUN apk update && apk add ucode-utest
 
-#RUN apk add ucode-utest
 FROM openwrt/rootfs:x86_64-v25.12.6
 
 

@@ -74,6 +74,7 @@ function process_section( cursor, section_name )
     for( let line in lines )
     {
         line = trim( line );
+        line = split(line, " ")[0];
         if( length( line ) > 0 && match( line, PROTO_RE ) )
         {
             push( links, line );
