@@ -27,8 +27,13 @@ endef
 define Package/podkop-sub-fetch/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) ./files/usr/bin/podkop-sub-fetch.uc $(1)/usr/bin/podkop-sub-fetch.uc
+
+	$(INSTALL_DIR) $(1)/usr/share/ucode
+	$(INSTALL_DATA) ./src/sub-fetch.uc $(1)/usr/share/ucode/sub-fetch.uc
+
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./files/etc/config/podkop-sub-fetch $(1)/etc/config/podkop-sub-fetch
+
 	$(INSTALL_DIR) $(1)/etc/cron.d
 	$(INSTALL_CONF) ./files/etc/cron.d/podkop-sub-fetch $(1)/etc/cron.d/podkop-sub-fetch
 endef
