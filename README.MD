@@ -2,13 +2,17 @@
 
 OpenWrt package that fetches proxy subscription URLs, parses them, and updates the `urltest_proxy_links` list in the main `podkop` service UCI configuration.
 
+## Preconditions
+OpenWrt 25.12 router with `podkop` installed.
+Podkop should have configured `URLTest` section (section name: MyProvider in following examples). 
+
 ## Configuration
 
 ### Via config file
 Edit `/etc/config/podkop-sub-fetch` to add your subscriptions:
 
 ```text
-config subscription 'SomeVPN'
+config subscription 'MyProvider'
     option enabled '1'
     option subscription_url 'https://your-subscription-url.com/link'
 ```
@@ -69,7 +73,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-### How to install package on routee
+### How to install package on router
 ```shell
 curl --output /tmp/podkop-fetch.ipk -L "https://github.com/ReviakinAleksey/podkop-sub-fetch/releases/download/v1.0.7/podkop-sub-fetch-1.0.7-r1.apk"
 
