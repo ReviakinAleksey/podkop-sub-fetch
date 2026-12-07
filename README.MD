@@ -95,7 +95,7 @@ git push origin v1.0.0
 ### How to install package on router
 
 ```shell
-curl --output /tmp/podkop-fetch.ipk -L "https://github.com/ReviakinAleksey/podkop-sub-fetch/releases/download/v1.0.7/podkop-sub-fetch-1.0.7-r1.apk"
+curl --output /tmp/podkop-fetch.ipk -L  "https://github.com/ReviakinAleksey/podkop-sub-fetch/releases/download/v1.0.9/podkop-sub-fetch-1.0.9-r1.apk"
 
 apk add --allow-untrusted /tmp/podkop-fetch.ipk
 ```

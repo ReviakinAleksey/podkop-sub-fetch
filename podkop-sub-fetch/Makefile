@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=podkop-sub-fetch
-PKG_VERSION:=1.0.8
+PKG_VERSION:=1.0.9
 PKG_RELEASE:=1
 PKG_MAINTAINER:=Aleksey Reviakin <it.blackdog@gmail.com>
 PKG_LICENSE:=GPL-2.0-only
