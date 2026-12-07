@@ -2,22 +2,43 @@ name: Build OpenWrt Package
 
 on:
   push:
+    branches:
+      - main
     tags:
-      - 'v*' # Запускать сборку только при создании тега версии (например, v1.0.0)
+      - 'v*'
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
   packages: read
 
 jobs:
-  build:
-    name: Build podkop-sub-fetch
+  test:
+    name: Run ucode tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Build and run tests
+        working-directory: podkop-sub-fetch
+        run: |
+          # This replicates the exact behavior of test.ps1
+          docker build -f tests/Dockerfile -t ucode-test .
+          docker run --rm ucode-test
+
+  build:
+    name: Build podkop-sub-fetch
+    needs: test
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') # Only execute build steps on version tags
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Рекомендуется для корректного определения версии пакета через git
+          fetch-depth: 0
 
       - name: Build using OpenWrt SDK
         uses: openwrt/gh-action-sdk@main
