@@ -41,11 +41,14 @@ jobs:
           fetch-depth: 0
 
       - name: Build using OpenWrt SDK
-        uses: openwrt/gh-action-sdk@main
+        uses: openwrt/gh-action-sdk@v11
+        timeout-minutes: 15
         env:
           ARCH: x86_64-25.12.6
           FEEDNAME: local
           PACKAGES: podkop-sub-fetch
+          BUILD_LOG: 1
+          V: 99
 
       - name: Debug - Find built APK files
         if: always()
