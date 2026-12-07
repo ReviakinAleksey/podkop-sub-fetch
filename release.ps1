@@ -32,7 +32,7 @@ if (-not $NewVersion) {
             }
             $NewVersion = $parts -join '.'
         } else {
-            Write-Host "⚠️ Warning: Last tag '$lastTag' is not in standard X.Y.Z format. Defaulting to 0.0.1." -ForegroundColor Yellow
+            Write-Host "Warning: Last tag '$lastTag' is not in standard X.Y.Z format. Defaulting to 0.0.1." -ForegroundColor Yellow
             $NewVersion = "0.0.1"
         }
     }
@@ -40,38 +40,60 @@ if (-not $NewVersion) {
 
 Write-Host "Preparing release for version: $NewVersion" -ForegroundColor Green
 
-# 2. Define filename and check existence
+# 2. Define file paths
 $makefileName = "podkop-sub-fetch\Makefile"
+$readmeName = "README.MD"
+
 if (-not (Test-Path $makefileName)) {
     Write-Host "Error: $makefileName not found in the current directory." -ForegroundColor Red
     exit 1
 }
 
-# Resolve the absolute path to avoid any relative path issues with Git or .NET methods
+# Resolve the absolute paths to avoid any relative path issues with Git or .NET methods
 $makefilePath = (Resolve-Path $makefileName).Path
+$readmePath = (Resolve-Path $readmeName).Path
 
 # 3. Handle UTF-8 Encoding strictly (No BOM)
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
-# Read the file with explicit UTF-8 encoding using the resolved path
+# 4. Update Makefile
 $content = [System.IO.File]::ReadAllText($makefilePath, [System.Text.Encoding]::UTF8)
-
-# 4. Update PKG_VERSION and reset PKG_RELEASE
 $content = $content -replace '(?m)^PKG_VERSION:=.*', "PKG_VERSION:=$NewVersion"
 $content = $content -replace '(?m)^PKG_RELEASE:=.*', "PKG_RELEASE:=1"
-
-# Write back with explicit UTF-8 (No BOM) using the resolved path
 [System.IO.File]::WriteAllText($makefilePath, $content, $utf8NoBom)
+Write-Host "Updated $makefileName with PKG_VERSION:=$NewVersion and PKG_RELEASE:=1" -ForegroundColor Green
 
-# 5. Git operations using the resolved path
-git add $makefilePath
+# 5. Update README.MD
+if (Test-Path $readmePath) {
+    $readmeContent = [System.IO.File]::ReadAllText($readmePath, [System.Text.Encoding]::UTF8)
+
+    # Pattern to match the old curl command with any version
+    $pattern = 'curl --output /tmp/podkop-fetch\.ipk -L "https://github\.com/ReviakinAleksey/podkop-sub-fetch/releases/download/v[\d\.]+/podkop-sub-fetch-[\d\.]+-r\d+\.apk"'
+
+    # New curl command with the new version (includes the two spaces after -L as requested)
+    $replacement = "curl --output /tmp/podkop-fetch.ipk -L  `"https://github.com/ReviakinAleksey/podkop-sub-fetch/releases/download/v$NewVersion/podkop-sub-fetch-$NewVersion-r1.apk`""
+
+    if ($readmeContent -match $pattern) {
+        $readmeContent = $readmeContent -replace $pattern, $replacement
+        [System.IO.File]::WriteAllText($readmePath, $readmeContent, $utf8NoBom)
+        Write-Host "Updated $readmeName with new version download link." -ForegroundColor Green
+    } else {
+        Write-Host "Warning: Could not find the expected curl command pattern in $readmeName. Skipping README update." -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "Warning: $readmeName not found. Skipping README update." -ForegroundColor Yellow
+}
+
+# 6. Git operations
+git add $makefilePath $readmePath
 
 # Check if there are actual changes to commit
-$status = git status --porcelain $makefilePath
+$status = git status --porcelain $makefilePath $readmePath
 if (-not $status) {
-    Write-Host "No changes detected in $makefileName. Version might already be $NewVersion." -ForegroundColor Yellow
+    Write-Host "No changes detected in $makefileName or $readmeName. Version might already be $NewVersion." -ForegroundColor Yellow
 } else {
     git commit -m "Release v$NewVersion"
+    Write-Host "Committed changes for v$NewVersion" -ForegroundColor Green
 }
 
 # Check if tag already exists to prevent git errors
