@@ -6,8 +6,10 @@ const SRC_CONFIG_NAME = "podkop-sub-fetch";
 const DST_CONFIG_NAME = "podkop";
 
 const SECTION_TYPE = "subscription";
-const UCI_URL_OPTION = "subscription_url";
-const UCI_LIST_OPTION = "urltest_proxy_links";
+const UCI_SECTION_ENABLED_OPTION = "enabled";
+const UCI_SECTION_URL_OPTION = "subscription_url";
+const UCI_SECTION_LIST_OPTION = "urltest_proxy_links";
+const UCI_SECTION_LIMIT_OPTION = "limit";
 
 // Regex to match valid proxy protocols
 const PROTO_RE = regexp( "^(vless|hysteria2|vmess|trojan|ss)://" );
@@ -35,16 +37,16 @@ function fetch_url( url )
 function process_section( cursor, section_name )
 {
     // Read configuration from the source namespace
-    let enabled = cursor.get( SRC_CONFIG_NAME, section_name, "enabled" );
+    let enabled = cursor.get( SRC_CONFIG_NAME, section_name, UCI_SECTION_ENABLED_OPTION );
     if( enabled != "1" )
     {
         return;
     }
 
-    let sub_url = cursor.get( SRC_CONFIG_NAME, section_name, UCI_URL_OPTION );
+    let sub_url = cursor.get( SRC_CONFIG_NAME, section_name, UCI_SECTION_URL_OPTION );
     if( !sub_url )
     {
-        log( `Section '${section_name}': skipped, '${UCI_URL_OPTION}' not set` );
+        log( `Section '${section_name}': skipped, '${UCI_SECTION_URL_OPTION}' not set` );
         return;
     }
 
@@ -74,7 +76,7 @@ function process_section( cursor, section_name )
     for( let line in lines )
     {
         line = trim( line );
-        line = split(line, " ")[0];
+        line = split( line, " " )[0];
         if( length( line ) > 0 && match( line, PROTO_RE ) )
         {
             push( links, line );
@@ -87,8 +89,15 @@ function process_section( cursor, section_name )
         return;
     }
 
+    let limitStr = cursor.get( SRC_CONFIG_NAME, section_name, UCI_SECTION_LIMIT_OPTION );
+    if( limitStr && int( limitStr ) > 1 )
+    {
+        log( `Section '${section_name}': limit ${length( links )} received links to  ${limitStr}` );
+        links = slice( links, 0, int( limitStr ) );
+    }
+
     // Write results to the destination namespace (podkop service config)
-    cursor.set( DST_CONFIG_NAME, section_name, UCI_LIST_OPTION, links );
+    cursor.set( DST_CONFIG_NAME, section_name, UCI_SECTION_LIST_OPTION, links );
     if( !cursor.commit( DST_CONFIG_NAME ) )
     {
         log( `Section '${section_name}': failed to commit changes to ${DST_CONFIG_NAME}` );
@@ -110,7 +119,7 @@ function main( argv )
     }
     else
     {
-        cursor.foreach( "podkop-sub-fetch", "subscription", function ( s ) {
+        cursor.foreach( "podkop-sub-fetch", SECTION_TYPE, function ( s ) {
             process_section( cursor, s[".name"] );
         } );
     }
