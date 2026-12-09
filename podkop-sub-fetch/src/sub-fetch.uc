@@ -10,6 +10,7 @@ const UCI_SECTION_ENABLED_OPTION = "enabled";
 const UCI_SECTION_URL_OPTION = "subscription_url";
 const UCI_SECTION_LIST_OPTION = "urltest_proxy_links";
 const UCI_SECTION_LIMIT_OPTION = "limit";
+const UCI_SECTION_FILTER_OUT_OPTION = "filter_out";
 
 // Regex to match valid proxy protocols
 const PROTO_RE = regexp( "^(vless|hysteria2|vmess|trojan|ss)://" );
@@ -89,8 +90,31 @@ function process_section( cursor, section_name )
         return;
     }
 
+    let filters = cursor.get( SRC_CONFIG_NAME, section_name, UCI_SECTION_FILTER_OUT_OPTION );
+    if( type( filters ) === 'array' )
+    {
+        for( let pattern in filters )
+                //match("HELLO", regexp("hello", "i")));
+        {
+            let filtered_links = filter( links, ( l ) => !match( l, regexp( pattern, "i" ) ) );
+            let diff = length( links ) - length( filtered_links );
+            if( diff !== 0 )
+            {
+                log( `Filtered out '${diff}' sections by pattern: ${pattern}` );
+                links = filtered_links;
+            }
+        }
+    }
+
+    if( length( links ) == 0 )
+    {
+        log( `Section '${section_name}': all links filtered out` );
+        return;
+    }
+
+
     let limitStr = cursor.get( SRC_CONFIG_NAME, section_name, UCI_SECTION_LIMIT_OPTION );
-    if( limitStr && int( limitStr ) > 1 )
+    if( limitStr && int( limitStr ) > 1 && length( links ) > int( limitStr ) )
     {
         log( `Section '${section_name}': limit ${length( links )} received links to  ${limitStr}` );
         links = slice( links, 0, int( limitStr ) );

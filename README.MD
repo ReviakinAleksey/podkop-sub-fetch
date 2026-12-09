@@ -52,13 +52,24 @@ config subscription 'MyProvider'
 
 ### limit
 
-Limit of links number passed to podkop section from subscription url
+Limit of links number passed to `podkop` section from subscription url
 
 ```text
 config subscription 'MyProvider'
     option enabled '1'
     option subscription_url 'https://your-subscription-url.com/link'
     option limit '3'
+```
+
+### filter_out
+
+Regexp pattern array to filter out links from subscription before passing to `podkop`
+```text
+config subscription 'MyProvider'
+    option enabled '1'
+    option subscription_url 'https://your-subscription-url.com/link'
+    list filter_out 'type=xhttp'
+    list filter_out 'type=.http'
 ```
 
 ## Usage
